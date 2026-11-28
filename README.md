@@ -72,6 +72,14 @@ debugLog('foo: ' + JSON.stringify(foo))
 
 > Please note: By default the `hyper` key is the <kbd>CAPS LOCK</kbd> key, remapped to send <kbd>control</kbd> + <kbd>option</kbd> + <kbd>command</kbd>. This can be changed to your preference.
 
+### Spotlight
+
+| Shortcut              | Description                |
+| --------------------- | -------------------------- |
+| Tap `hyper` by itself | Open Spotlight (`cmd` + `space`) |
+
+> This one lives in the [Karabiner config](https://github.com/ezrafree/karabiner-config), not Phoenix. It only fires on a quick tap: the key has to be released within 200ms (`basic.to_if_alone_timeout_milliseconds`). That way, holding `hyper` while you decide on your next shortcut and then letting go won't open Spotlight.
+
 ### Halves
 
 | Shortcut            | Description                             |
