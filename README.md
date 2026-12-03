@@ -153,6 +153,8 @@ Full-width bands at a third of the screen height each, intended for vertically o
 | `hyper` + `←`  | Move focused window to screen on the left  |
 | `hyper` + `→` | Move focused window to screen on the right |
 
+> With `ANIMATE_SCREEN_TRANSFERS` enabled, these two shortcuts animate the move with Wobbly. See [Animated Screen Transfers](#animated-screen-transfers).
+
 ### Move Mouse Focus to Screen
 
 | Shortcut  | Description                         |
@@ -194,6 +196,28 @@ To quit an application, hold down `cmd` and hit `q` twice rapidly (within 250 mi
 >
 > If you like, you can also configure the double key interval in the `DOUBLE_KEY_INTERVAL` constant from the default of 250 milliseconds.
 
+## Animated Screen Transfers
+
+Moving a window to another monitor with `hyper` + `←` or `hyper` + `→` can hand the move to Wobbly, so the window wobbles to its new place. It ends up where the instant move would put it, and the cursor and focus behave the same way. Moving a window to another Space on a single monitor, and every other shortcut, stays instant.
+
+This is off by default. To turn it on, set these in `config.js`:
+
+| Setting | Default | Description |
+| ------- | ------- | ----------- |
+| `ANIMATE_SCREEN_TRANSFERS` | `false` | Animate monitor transfers through Wobbly |
+| `WOBBLYCTL_PATH` | `/Applications/Wobbly.app/Contents/MacOS/wobblyctl` | Path to Wobbly's `wobblyctl` command-line client |
+
+> **Prerequisite:** a Wobbly build with the automation interface (its `wobblyctl` client), with **Allow Automation** turned on in Wobbly's menu. Wobbly needs Screen Recording permission to animate; without it, Wobbly moves the window without the effect.
+
+If Wobbly isn't running, automation is off, or Wobbly can't find the window, the shortcut falls back to the instant move. If a move fails after it was handed to Wobbly, Phoenix puts the window at its destination directly. With `DEBUG_MODE` enabled, each transfer's Wobbly result is logged.
+
+Phoenix talks to `wobblyctl` with a provisional contract, since Wobbly's automation spec leaves some details open:
+
+- `wobblyctl frame --focused --pid <pid>` and `wobblyctl frame --window-id <id>` print `{"outcome", "windowId", "pid", "frame": {"x", "y", "width", "height"}, "inTransition"}`.
+- `wobblyctl move --window-id <id> --to <x>,<y>,<width>,<height>` prints `{"outcome", "reason", "windowId", "frame", "animated"}`, where `outcome` is `completed`, `superseded`, `cancelled`, or `failed`.
+- The client reports its own results as `{"outcome": "unavailable"}` and `{"outcome": "client_timeout"}`. Output that isn't a JSON result counts as `unavailable`.
+- Phoenix stops waiting on a `frame` query after 1 second and on a `move` after 5 seconds, and treats either as a client timeout. After a `move` times out, Phoenix polls `frame` every 100 ms until the transition has finished, for up to 3 seconds, then makes sure the window is at its destination.
+
 ## Development
 
 For development purposes, you may optionally install the node modules to enable ESLint.
@@ -207,3 +231,11 @@ Then lint the project with:
 ```sh
 yarn lint
 ```
+
+Run the tests, which load the config into Node with Phoenix, `Task.run`, timers, and `wobblyctl` faked, with:
+
+```sh
+yarn test
+```
+
+The tests use Node's built-in test runner, so they need no extra dependencies. They don't exercise the real Phoenix or Wobbly.
