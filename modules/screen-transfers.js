@@ -125,11 +125,11 @@ function finishWithInstantTransfer(request) {
   }
 }
 
-// A newer request for the same window supersedes this one's destination, so
-// only the window's latest request applies its destination directly
+// Every failed move applies its own destination directly, even when a newer
+// request for the window is pending; only cursor and focus wait for the latest
 function finishScreenTransfer(request, shouldApplyDestination) {
   try {
-    if (shouldApplyDestination && isLatestScreenTransferForWindow(request)) {
+    if (shouldApplyDestination) {
       request.window.setFrame(request.destination)
     }
     restoreCursorAndFocusIfLatest(request)

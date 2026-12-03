@@ -373,6 +373,25 @@ test('an older completion does not clear newer pending work', () => {
   assertCursorAndFocusOnce(phoenix)
 })
 
+test('an older same-window failure still applies its destination directly', () => {
+  const phoenix = setup()
+  phoenix.context.moveToNextScreen()
+  resolveFrame(phoenix)
+  phoenix.context.moveToNextScreen()
+  const [older, newer] = phoenix.openTasks('move')
+
+  phoenix.respond(older, { outcome: 'failed', reason: 'timeout' })
+  assert.equal(phoenix.count('setFrame'), 1)
+  assert.deepEqual(frameOf(phoenix), ON_B)
+  assertNoCursorOrFocus(phoenix)
+  assert.deepEqual(phoenix.pending(), ['w1'])
+
+  completeMove(phoenix, newer)
+  assert.deepEqual(frameOf(phoenix), ON_C)
+  assertCursorAndFocusOnce(phoenix)
+  assert.deepEqual(phoenix.pending(), [])
+})
+
 function timeOutMove(phoenix) {
   phoenix.context.moveToNextScreen()
   resolveFrame(phoenix, START, 9)
