@@ -211,11 +211,11 @@ This is off by default. To turn it on, set these in `config.js`:
 
 If Wobbly isn't running, automation is off, or Wobbly can't find the window, the shortcut falls back to the instant move. If a move fails after it was handed to Wobbly, Phoenix puts the window at its destination directly. With `DEBUG_MODE` enabled, each transfer's Wobbly result is logged.
 
-Phoenix talks to `wobblyctl` with a provisional contract, since Wobbly's automation spec leaves some details open:
+Phoenix talks to `wobblyctl` as Wobbly's `Documentation/automation.md` describes:
 
-- `wobblyctl frame --focused --pid <pid>` and `wobblyctl frame --window-id <id>` print `{"outcome", "windowId", "pid", "frame": {"x", "y", "width", "height"}, "inTransition"}`.
-- `wobblyctl move --window-id <id> --to <x>,<y>,<width>,<height>` prints `{"outcome", "reason", "windowId", "frame", "animated"}`, where `outcome` is `completed`, `superseded`, `cancelled`, or `failed`.
-- The client reports its own results as `{"outcome": "unavailable"}` and `{"outcome": "client_timeout"}`. Output that isn't a JSON result counts as `unavailable`.
+- `wobblyctl frame --focused --pid <pid>` and `wobblyctl frame --window-id <id>` print `{"outcome", "windowId", "pid", "frame": {"x", "y", "width", "height"}, "inFlight"}`.
+- `wobblyctl move --window-id <id> --to <x> <y> <width> <height>` prints `{"outcome", "reason", "windowId", "frame", "animated"}`, where `outcome` is `completed`, `superseded`, `cancelled`, or `failed`.
+- The client reports its own results as `{"outcome": "unavailable"}` and `{"outcome": "timeout", "reason": "client_timeout"}`. Output that isn't a JSON result counts as `unavailable`.
 - Phoenix stops waiting on a `frame` query after 1 second and on a `move` after 5 seconds, and treats either as a client timeout. After a `move` times out, Phoenix polls `frame` every 100 ms until the transition has finished, for up to 3 seconds, then makes sure the window is at its destination.
 
 ## Development
