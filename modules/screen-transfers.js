@@ -155,9 +155,9 @@ function recoverFromClientTimeout(pending, request) {
     if (finished) return
     queryWobblyWindowFrame(pending.windowId, function (result) {
       if (finished) return
-      if (result.outcome === 'completed' && result.inTransition === false) {
+      if (result.outcome === 'completed' && result.inFlight === false) {
         finished = true
-        bound.stop()
+        Timer.off(bound)
         finishScreenTransfer(
           request,
           !framesEqual(request.window.frame(), request.destination)
@@ -272,7 +272,7 @@ function requestAnimatedScreenTransfer(window, offset) {
     destination: null,
   }
   pendingScreenTransfers[request.key] = pending
-  queryWobblyFocusedFrame(window.app().pid, function (result) {
+  queryWobblyFocusedFrame(window.app().processIdentifier(), function (result) {
     resolveScreenTransferStart(pending, result)
   })
 }

@@ -47,7 +47,7 @@ function resolveFrame(phoenix, frame = START, windowId = 7) {
     windowId,
     pid: 101,
     frame,
-    inTransition: false,
+    inFlight: false,
   })
 }
 
@@ -165,7 +165,10 @@ test('the move request precedes any frame change and uses the resolved ID', () =
     '--window-id',
     '42',
     '--to',
-    '2560,75,800,600',
+    '2560',
+    '75',
+    '800',
+    '600',
   ])
   assert.equal(phoenix.count('setFrame'), 0)
 
@@ -401,7 +404,7 @@ function timeOutMove(phoenix) {
   return move
 }
 
-function answerPoll(phoenix, inTransition, frame) {
+function answerPoll(phoenix, inFlight, frame) {
   const [poll] = phoenix.openTasks('frame')
   assert.ok(poll, 'expected a poll')
   assert.deepEqual(plain(poll.args), ['frame', '--window-id', '9'])
@@ -410,7 +413,7 @@ function answerPoll(phoenix, inTransition, frame) {
     windowId: 9,
     pid: 101,
     frame,
-    inTransition,
+    inFlight,
   })
 }
 
@@ -450,7 +453,10 @@ test('a client timeout reported by wobblyctl itself also starts polling', () => 
   const phoenix = setup()
   phoenix.context.moveToNextScreen()
   resolveFrame(phoenix, START, 9)
-  phoenix.respond(phoenix.openTasks('move')[0], { outcome: 'client_timeout' })
+  phoenix.respond(phoenix.openTasks('move')[0], {
+    outcome: 'timeout',
+    reason: 'client_timeout',
+  })
   answerPoll(phoenix, false, START)
   assert.deepEqual(frameOf(phoenix), ON_B)
   assertCursorAndFocusOnce(phoenix)

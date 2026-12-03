@@ -81,7 +81,10 @@ function createPhoenix({ screens, windows, settings = {} }) {
       return screenForFrame(this.currentFrame)
     }
     app() {
-      return { pid: this.pid, name: () => `app ${this.pid}` }
+      return {
+        processIdentifier: () => this.pid,
+        name: () => `app ${this.pid}`,
+      }
     }
     // Mirrors macOS keeping a window's top edge below the menu bar
     setFrame(frame) {
@@ -135,6 +138,8 @@ function createPhoenix({ screens, windows, settings = {} }) {
         return true
       },
     },
+    // Like Phoenix, Task.run and Timer.after return an identifier, which
+    // Task.terminate and Timer.off take
     Task: {
       run(launchPath, args, callback) {
         const task = {
@@ -143,13 +148,14 @@ function createPhoenix({ screens, windows, settings = {} }) {
           callback,
           answered: false,
           terminated: false,
-          terminate() {
-            task.terminated = true
-          },
         }
         tasks.push(task)
         events.push({ type: 'task', command: args[0], args })
-        return task
+        return 1000 + tasks.length
+      },
+      terminate(identifier) {
+        const task = tasks[identifier - 1001]
+        if (task) task.terminated = true
       },
     },
     Timer: {
@@ -158,12 +164,13 @@ function createPhoenix({ screens, windows, settings = {} }) {
           at: now + Math.round(seconds * 1000),
           callback,
           stopped: false,
-          stop() {
-            timer.stopped = true
-          },
         }
         timers.push(timer)
-        return timer
+        return 2000 + timers.length
+      },
+      off(identifier) {
+        const timer = timers[identifier - 2001]
+        if (timer) timer.stopped = true
       },
     },
   }
@@ -214,9 +221,8 @@ function createPhoenix({ screens, windows, settings = {} }) {
   }
 
   function moveDestination(task) {
-    const [x, y, width, height] = task.args[task.args.indexOf('--to') + 1]
-      .split(',')
-      .map(Number)
+    const start = task.args.indexOf('--to') + 1
+    const [x, y, width, height] = task.args.slice(start, start + 4).map(Number)
     return { x, y, width, height }
   }
 

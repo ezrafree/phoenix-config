@@ -14,7 +14,7 @@ function setup(settings = {}) {
 
 const plain = value => JSON.parse(JSON.stringify(value))
 
-test('commands use the configured path and the provisional encoding', () => {
+test('commands use the configured path and the encoding wobblyctl takes', () => {
   const phoenix = setup({ WOBBLYCTL_PATH: '/tmp/fake-wobblyctl' })
   const noop = () => {}
   phoenix.context.queryWobblyFocusedFrame(5, noop)
@@ -31,7 +31,10 @@ test('commands use the configured path and the provisional encoding', () => {
         '--window-id',
         '6',
         '--to',
-        '-10.5,20,300,400',
+        '-10.5',
+        '20',
+        '300',
+        '400',
       ],
     ]
   )
@@ -86,8 +89,8 @@ test('invocation deadlines terminate the client and report a client timeout', ()
   assert.equal(results.length, 1)
   phoenix.advance(1)
   assert.deepEqual(plain(results), [
-    ['frame', { outcome: 'client_timeout' }],
-    ['move', { outcome: 'client_timeout' }],
+    ['frame', { outcome: 'timeout', reason: 'client_timeout' }],
+    ['move', { outcome: 'timeout', reason: 'client_timeout' }],
   ])
   assert.ok(phoenix.tasks.every(task => task.terminated))
 
