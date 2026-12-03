@@ -23,6 +23,11 @@ const DOUBLE_KEY_INTERVAL = 250
 
 const QUIT_BLACKLIST = ['Finder']
 
+// animate hyper + left/right monitor transfers through Wobbly's automation
+// interface (requires Wobbly with Allow Automation turned on)
+const ANIMATE_SCREEN_TRANSFERS = false
+const WOBBLYCTL_PATH = '/Applications/Wobbly.app/Contents/MacOS/wobblyctl'
+
 // set any of these to an empty string '' to disable
 const APP_SHORTCUT_1 = 'Google Chrome'
 const APP_SHORTCUT_2 = 'Spotify'

@@ -22,3 +22,9 @@ if (typeof PERCENT_HEIGHT_BOTTOM === 'undefined') {
 if (typeof DOUBLE_KEY_INTERVAL === 'undefined') this.DOUBLE_KEY_INTERVAL = 250
 if (typeof QUIT_BLACKLIST === 'undefined') this.QUIT_BLACKLIST = ['Finder']
 if (typeof DEBUG_MODE === 'undefined') this.DEBUG_MODE = false
+if (typeof ANIMATE_SCREEN_TRANSFERS === 'undefined') {
+  this.ANIMATE_SCREEN_TRANSFERS = false
+}
+if (typeof WOBBLYCTL_PATH === 'undefined') {
+  this.WOBBLYCTL_PATH = '/Applications/Wobbly.app/Contents/MacOS/wobblyctl'
+}
