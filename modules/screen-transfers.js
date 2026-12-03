@@ -191,10 +191,15 @@ function handleWobblyMoveResult(pending, request, result) {
 }
 
 function startAnimatedScreenTransfer(pending, request) {
-  request.destination = getAdjacentScreenDestination(
-    pending.destination,
-    request.offset
-  )
+  try {
+    request.destination = getAdjacentScreenDestination(
+      pending.destination,
+      request.offset
+    )
+  } catch (error) {
+    endScreenTransfer(request)
+    throw error
+  }
   pending.destination = request.destination
   requestWobblyMove(pending.windowId, request.destination, function (result) {
     handleWobblyMoveResult(pending, request, result)
@@ -207,7 +212,16 @@ function resolveScreenTransferStart(pending, result) {
 
   if (result.outcome !== 'completed') {
     debugLog(`screen transfer: no Wobbly window (${JSON.stringify(result)})`)
-    queuedRequests.forEach(finishWithInstantTransfer)
+    // every queued press still runs and ends, even if an earlier one throws
+    var firstError = null
+    queuedRequests.forEach(request => {
+      try {
+        finishWithInstantTransfer(request)
+      } catch (error) {
+        firstError = firstError || error
+      }
+    })
+    if (firstError) throw firstError
     return
   }
 
@@ -216,14 +230,18 @@ function resolveScreenTransferStart(pending, result) {
   pending.destination = result.frame
   var latestRequest = queuedRequests.pop()
   // Earlier presses only step the destination; the latest one moves there
-  queuedRequests.forEach(request => {
-    request.destination = getAdjacentScreenDestination(
-      pending.destination,
-      request.offset
-    )
-    pending.destination = request.destination
-    endScreenTransfer(request)
-  })
+  try {
+    queuedRequests.forEach(request => {
+      request.destination = getAdjacentScreenDestination(
+        pending.destination,
+        request.offset
+      )
+      pending.destination = request.destination
+    })
+  } catch (error) {
+    endScreenTransfer(latestRequest)
+    throw error
+  }
   startAnimatedScreenTransfer(pending, latestRequest)
 }
 

@@ -499,3 +499,15 @@ test('pending state clears when the instant fallback throws', () => {
   )
   assert.deepEqual(phoenix.pending(), [])
 })
+
+test('pending state clears when an earlier queued instant fallback throws', () => {
+  const phoenix = setup()
+  phoenix.context.moveToNextScreen()
+  phoenix.context.moveToNextScreen()
+  phoenix.windowById('w1').throwOn.setFrame = true
+  assert.throws(() =>
+    phoenix.respond(phoenix.openTasks('frame')[0], { outcome: 'unavailable' })
+  )
+  assert.equal(phoenix.count('setFrame'), 2, 'both queued presses ran')
+  assert.deepEqual(phoenix.pending(), [])
+})
