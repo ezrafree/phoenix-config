@@ -92,6 +92,16 @@ function focusAnotherScreen(window, targetScreen) {
   restoreMousePositionForWindow(targetWindow)
 }
 
+// Instant transfer to the screen `offset` places along the x-sorted order,
+// wrapping at either end
+function moveToAdjacentScreen(window, offset) {
+  var screens = getScreensSortedByX()
+  var currentIndex = screens.findIndex(s => s === window.screen())
+  var targetScreen =
+    screens[(currentIndex + offset + screens.length) % screens.length]
+  moveToScreen(window, targetScreen)
+}
+
 function getScreensSortedByX() {
   return Screen.all().sort(
     (a, b) => a.flippedVisibleFrame().x - b.flippedVisibleFrame().x
@@ -133,9 +143,12 @@ function moveToNextScreen() {
     return
   }
 
-  var currentIndex = screens.findIndex(s => s === window.screen())
-  var nextScreen = screens[(currentIndex + 1) % screens.length]
-  moveToScreen(window, nextScreen)
+  if (ANIMATE_SCREEN_TRANSFERS === true) {
+    requestAnimatedScreenTransfer(window, 1)
+    return
+  }
+
+  moveToAdjacentScreen(window, 1)
   restoreMousePositionForWindow(window)
   window.focus()
 }
@@ -152,9 +165,12 @@ function moveToPreviousScreen() {
     return
   }
 
-  var currentIndex = screens.findIndex(s => s === window.screen())
-  var prevScreen = screens[(currentIndex - 1 + screens.length) % screens.length]
-  moveToScreen(window, prevScreen)
+  if (ANIMATE_SCREEN_TRANSFERS === true) {
+    requestAnimatedScreenTransfer(window, -1)
+    return
+  }
+
+  moveToAdjacentScreen(window, -1)
   restoreMousePositionForWindow(window)
   window.focus()
 }

@@ -73,6 +73,13 @@ module.exports = [
     },
   },
   {
+    files: ['tests/**/*.js'],
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { __dirname: 'readonly', module: 'writable' },
+    },
+  },
+  {
     files: ['eslint.config.js', '.prettierrc.js'],
     languageOptions: {
       sourceType: 'commonjs',
